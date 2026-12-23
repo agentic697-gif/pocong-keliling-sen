@@ -75,7 +75,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 
 const profile = await mkdtemp(path.join(os.tmpdir(), 'cartoon-browser-'));
-const flags = ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--enable-gpu', '--ignore-gpu-blocklist',
+const flags = ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--enable-gpu', '--ignore-gpu-blocklist',
   '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--window-size=1080,1920', 'about:blank'];
 if (process.platform === 'darwin') flags.splice(1, 0, '--use-angle=metal');
 const browser = spawn(chrome, flags, {stdio: 'ignore'});
