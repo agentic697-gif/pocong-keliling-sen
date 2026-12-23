@@ -1,0 +1,62 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: full SHA to render
+        required: true
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          - {from: 0, to: 54}
+          - {from: 54, to: 108}
+          - {from: 108, to: 162}
+          - {from: 162, to: 216}
+          - {from: 216, to: 270}
+          - {from: 270, to: 324}
+          - {from: 324, to: 378}
+          - {from: 378, to: 432}
+          - {from: 432, to: 486}
+          - {from: 486, to: 540}
+          - {from: 540, to: 594}
+          - {from: 594, to: 648}
+          - {from: 648, to: 702}
+          - {from: 702, to: 756}
+          - {from: 756, to: 810}
+          - {from: 810, to: 864}
+          - {from: 864, to: 918}
+          - {from: 918, to: 972}
+          - {from: 972, to: 1026}
+          - {from: 1026, to: 1080}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: install three
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: render chunk
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          mkdir -p out
+          FROM=$(printf '%04d' ${{ matrix.from }})
+          TO=$(printf '%04d' ${{ matrix.to }})
+          node cartoon/make.mjs scene.js out/chunk-$FROM-$TO.mp4 --from ${{ matrix.from }} --to ${{ matrix.to }}
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames,width,height -of csv=p=0 out/chunk-$FROM-$TO.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.from }}-${{ matrix.to }}
+          path: out/chunk-*.mp4
+          if-no-files-found: error
