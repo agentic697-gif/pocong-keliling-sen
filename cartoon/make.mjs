@@ -128,7 +128,7 @@ if (outFile.endsWith('.mp4')) {
   for (let f = frameFrom; f < Math.min(frames, frameTo ?? frames); f++) await writeFile(path.join(dir, String(f).padStart(4, '0') + '.png'), await grab(f));
   const took = (Date.now() - t0) / 1000;
   const done = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-start_number', String(frameFrom), '-i', path.join(dir, '%04d.png'), '-c:v', 'libx264', '-crf', '16',
-    '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outFile], {encoding: 'utf8'});
+    '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outFile], {encoding: 'utf8'});
   if (done.error || done.status !== 0) { console.error('=== ffmpeg could not join the frames: run the skill\'s setup once ==='); await stop(1); }
   await rm(dir, {recursive: true, force: true});
   console.log(`=== VIDEO ${outFile} | ${frames} frames (${(frames / fps).toFixed(1)} s) drawn in ${took.toFixed(1)} s ===`);

@@ -142,8 +142,29 @@ moonLight.castShadow = true; moonLight.shadow.mapSize.set(2048, 2048); moonLight
 scene.add(moonLight, moonLight.target);
 
 // ---------- aktor ----------
-const pocong = L.person({seed: 9, hair: '#241a16', top: '#f4f1e8', topShade: '#c6bfd2', apron: null,
+const pocong = L.person({seed: 9, hair: '#e9e4d6', top: '#f4f1e8', topShade: '#c6bfd2', apron: null,
                          buttons: false, zip: false, hat: false, face: 'tired', holding: 'none'}, [0, 0, -0.7], 1.88, 0.42);
+// simpul kain kafan di atas kepala + ikatan kain di leher/pinggang/kaki (prop painted
+// mengikuti pocong tiap frame di world()) — biar terbaca jelas POCONG berkain kafan.
+const shroudMat = paint({color: '#f7f3e9'}), shroudShade = paint({color: '#cfc8da'});
+const knot = new THREE.Group(); scene.add(knot);
+{
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), shroudMat);
+  ball.scale.set(1.15, 0.85, 0.8); ball.castShadow = true; knot.add(ball);
+  for (const s of [-1, 1]) { // dua ujung simpul menjuntai
+    const flap = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 10), shroudShade);
+    flap.position.set(s * 0.11, -0.1, 0); flap.rotation.z = s * 0.85; flap.castShadow = true; knot.add(flap);
+  }
+  const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.028, 8, 18), shroudShade);
+  wrap.rotation.x = Math.PI / 2.4; knot.add(wrap);
+}
+const ties = new THREE.Group(); scene.add(ties);
+for (const [y, w] of [[1.24, 0.34], [0.78, 0.4], [0.3, 0.3]]) { // ikatan kain kafan
+  const band = new THREE.Mesh(new THREE.BoxGeometry(w, 0.055, 0.03), shroudShade);
+  band.position.y = y; ties.add(band);
+  const nub = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), shroudMat);
+  nub.position.set(w * 0.32, y - 0.03, 0.02); nub.scale.set(1.2, 0.8, 0.7); ties.add(nub);
+}
 const warga = L.person({seed: 4, hair: '#2b211c', top: '#2e6f6a', topShade: '#1f4f4b', apron: null,
                         buttons: false, hat: false, face: 'shock', holding: 'none'}, [0.62, 0, -4.35], 1.7, 0.4);
 const warga2 = L.person({seed: 12, hair: '#17120f', top: '#8a4a3a', topShade: '#65342a', apron: null,
@@ -247,6 +268,12 @@ L.play({
   ],
   world(t) {
     const [px, pz] = posAt(t), amp = hopAmp(t), hop = Math.abs(Math.sin(t * 5.2));
+    // simpul + ikatan kafan mengikuti pocong (termasuk lompatan)
+    const lift = hop * 0.09 * amp;
+    knot.position.set(px, 1.74 + lift, pz + 0.06);
+    knot.rotation.z = Math.sin(t * 5.2) * 0.12 * amp;
+    ties.position.set(px, lift, pz + 0.3);
+    ties.rotation.z = Math.sin(t * 5.2) * 0.05 * amp;
     envelope.visible = t < 26.8;
     envelope.position.set(px + 0.05, 1.02 + hop * 0.09 * amp, pz + 0.32);
     envelope.rotation.z = Math.sin(t * 5.2) * 0.08 * amp;
