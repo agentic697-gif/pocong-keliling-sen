@@ -146,7 +146,7 @@ const pocong = L.person({seed: 9, hair: '#e9e4d6', top: '#f4f1e8', topShade: '#c
                          buttons: false, zip: false, hat: false, face: 'tired', holding: 'none'}, [0, 0, -0.7], 1.88, 0.42);
 // simpul kain kafan di atas kepala + ikatan kain di leher/pinggang/kaki (prop painted
 // mengikuti pocong tiap frame di world()) — biar terbaca jelas POCONG berkain kafan.
-const shroudMat = paint({color: '#f7f3e9'}), shroudShade = paint({color: '#cfc8da'});
+const shroudMat = new THREE.MeshBasicMaterial({color: '#efe9da'}), shroudShade = new THREE.MeshBasicMaterial({color: '#b9b2c8'});
 const knot = new THREE.Group(); scene.add(knot);
 {
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), shroudMat);
@@ -159,7 +159,7 @@ const knot = new THREE.Group(); scene.add(knot);
   wrap.rotation.x = Math.PI / 2.4; knot.add(wrap);
 }
 const ties = new THREE.Group(); scene.add(ties);
-for (const [y, w] of [[1.24, 0.34], [0.78, 0.4], [0.3, 0.3]]) { // ikatan kain kafan
+for (const [y, w] of [[0.9, 0.3], [0.58, 0.34], [0.28, 0.26]]) { // ikatan kain kafan
   const band = new THREE.Mesh(new THREE.BoxGeometry(w, 0.055, 0.03), shroudShade);
   band.position.y = y; ties.add(band);
   const nub = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), shroudMat);
@@ -172,10 +172,10 @@ const warga2 = L.person({seed: 12, hair: '#17120f', top: '#8a4a3a', topShade: '#
 
 // prop amplop di dada pocong
 const envelope = new THREE.Group(); scene.add(envelope);
-const envMesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.27, 0.025), M.env);
+const envMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.025), new THREE.MeshBasicMaterial({map: envTex}));
 envMesh.castShadow = true; envelope.add(envMesh);
 // surat besar final
-const letter = add(new THREE.PlaneGeometry(0.88, 0.63), M.letter, [0, 1.05, 0], [0, 0, 0], false);
+const letter = add(new THREE.PlaneGeometry(0.6, 0.43), new THREE.MeshBasicMaterial({map: letterTex}), [0, 0.85, 0], [0, 0, 0], false);
 const flies = L.dust(60, [-3.5, 0.3, -4], [4, 2.6, 0.5], '#cfe8a8', 0.03, 0.55);
 
 // jalur pocong: kunci [t, x, z]
@@ -196,7 +196,7 @@ function poseAll(t) {
   pocong.position.x = px; pocong.position.z = pz;
   L.face(pocong);
   const amp = hopAmp(t), hop = Math.abs(Math.sin(t * 5.2));
-  const envPos = [px + 0.05, 1.02 + hop * 0.09 * amp, pz + 0.32];
+  const envPos = [px + 0.3, 0.78 + hop * 0.09 * amp, pz + 0.3];
   L.act(pocong, {face: faceAt(t), lean: Math.sin(t * 5.2) * 5 * amp + (t > 31 ? 4 : 0),
                  tilt: Math.sin(t * 2.6) * 3 * amp, bob: -hop * 52 * amp,
                  blink: (t % 3.7) > 3.55,
@@ -237,14 +237,16 @@ const follow = (from, to, dx, dy, dz, zoom) => ({
 L.play({
   seconds: 36,
   captions: [
-    [0.7, 1.7, 'Tiap malam'], [1.7, 2.7, 'jam dua'], [2.7, 4.5, 'pocong itu keliling'], [4.5, 6.3, 'Bukan buat nakut-nakutin'],
-    [6.3, 7.9, 'Dia nganter surat'], [7.9, 9.2, 'Surat buat orang'], [9.2, 10.5, 'yang besoknya meninggal'],
+    [0.7, 1.7, 'Tiap malam'], [1.7, 2.7, 'jam dua'], [2.7, 3.6, 'pocong itu'], [3.6, 4.5, 'keliling kampung'],
+    [4.5, 5.4, 'Bukan buat'], [5.4, 6.3, 'nakut-nakutin'], [6.3, 7.9, 'Dia nganter surat'],
+    [7.9, 9.2, 'Surat buat orang'], [9.2, 10.5, 'besoknya meninggal'],
     [10.5, 11.7, 'Rumah pertama'], [11.7, 12.9, 'lampunya mati'], [12.9, 14.0, 'Rumah kedua'], [14.0, 15.2, 'anjingnya diam'],
     [15.2, 16.7, 'Tak ada yang berani'], [16.7, 18.0, 'buka pintu'], [18.0, 19.5, 'tapi suratnya'], [19.5, 20.8, 'selalu sampai'],
-    [20.8, 22.2, 'Bertahun-tahun dia keliling'], [22.2, 23.5, 'tak pernah salah alamat'],
-    [23.5, 25.0, 'Sampai malam ini'], [25.0, 26.4, 'surat terakhir'], [26.4, 27.8, 'alamatnya kuburan lama'],
+    [20.8, 21.5, 'Bertahun-tahun'], [21.5, 22.2, 'dia keliling'], [22.2, 23.5, 'tak pernah salah'],
+    [23.5, 25.0, 'Sampai malam ini'], [25.0, 26.4, 'surat terakhir'], [26.4, 27.8, 'kuburan lama'],
     [27.8, 29.2, 'Namanya...'], [29.2, 30.6, 'namanya sendiri'], [30.6, 32.0, 'Ternyata selama ini'],
-    [32.0, 33.4, 'dia cuma nunggu gilirannya'], [33.4, 34.8, 'Besok pagi'], [34.8, 36.0, 'kampung itu tidur nyenyak'],
+    [32.0, 32.7, 'dia cuma nunggu'], [32.7, 33.4, 'gilirannya'], [33.4, 34.8, 'Besok pagi'],
+    [34.8, 35.4, 'kampung itu'], [35.4, 36.0, 'tidur nyenyak'],
   ],
   shots: [
     shot(0, 2, [0.4, 2.1, 6.6], [0.2, 2.0, 6.2], [-0.5, 1.25, -2.5], {punches: [[0, 0.15]]}),
@@ -261,8 +263,8 @@ L.play({
     follow(22, 24, -0.35, 1.3, 2.8, {start: 1.12, punches: [[23.4, 0.2]]}),
     shot(24, 26, [0.6, 1.7, 4.4], [0.9, 1.65, 4.0], [1.5, 1.2, -2.4], {}),
     shot(26, 28, [1.5, 1.55, 2.6], [1.65, 1.5, 2.2], [2.6, 1.25, -2.8], {punches: [[27.2, 0.2]]}),
-    follow(28, 30, 0.25, 1.32, 2.55, {start: 1.18, punches: [[29.0, 0.22]]}),
-    follow(30, 32, -0.3, 1.28, 2.7, {start: 1.1}),
+    follow(28, 30, 0.25, 1.32, 3.5, {start: 1.18, punches: [[29.0, 0.22]]}),
+    follow(30, 32, -0.3, 1.28, 3.4, {start: 1.1}),
     shot(32, 34, [1.2, 1.6, 3.6], [1.05, 1.65, 4.0], [2.3, 1.1, -2.2], {punches: [[32.8, -0.15]]}),
     shot(34, 36, [0.5, 2.0, 6.0], [0.35, 2.05, 6.5], [0.9, 1.2, -2.6], {start: 1.05, punches: [[34.6, -0.18]]}),
   ],
@@ -270,15 +272,15 @@ L.play({
     const [px, pz] = posAt(t), amp = hopAmp(t), hop = Math.abs(Math.sin(t * 5.2));
     // simpul + ikatan kafan mengikuti pocong (termasuk lompatan)
     const lift = hop * 0.09 * amp;
-    knot.position.set(px, 1.74 + lift, pz + 0.06);
+    knot.position.set(px, 1.5 + lift, pz + 0.1); knot.scale.setScalar(0.85);
     knot.rotation.z = Math.sin(t * 5.2) * 0.12 * amp;
-    ties.position.set(px, lift, pz + 0.3);
+    ties.position.set(px, lift, pz + 0.16);
     ties.rotation.z = Math.sin(t * 5.2) * 0.05 * amp;
     envelope.visible = t < 26.8;
-    envelope.position.set(px + 0.05, 1.02 + hop * 0.09 * amp, pz + 0.32);
+    envelope.position.set(px + 0.3, 0.78 + hop * 0.09 * amp, pz + 0.3);
     envelope.rotation.z = Math.sin(t * 5.2) * 0.08 * amp;
     letter.visible = t >= 26.8;
-    letter.position.set(px + 0.12, 1.0, pz + 0.42);
+    letter.position.set(px + 0.18, 0.82, pz + 0.38);
     letter.rotation.z = -0.04 + Math.sin(t * 1.7) * 0.015;
     // lampu rumah pertama mati, rumah kedua meredup
     winA.color.copy(winABase).multiplyScalar(t < 11.4 ? 1 : Math.max(0.06, 1 - (t - 11.4) * 6));
